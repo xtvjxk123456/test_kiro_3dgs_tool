@@ -155,22 +155,22 @@
 - [x] 7. Checkpoint - 确保所有测试通过
   - 确保所有测试通过，如有问题请询问用户。
 
-- [ ] 8. 实现可视化引擎
-  - [ ] 8.1 实现Matplotlib 3D可视化
+- [x] 8. 实现可视化引擎
+  - [x] 8.1 实现Matplotlib 3D可视化
     - 实现`Visualizer`类的`__init__`方法
     - 使用`mpl_toolkits.mplot3d`创建3D图形
     - 实现`initialize_plot()`设置图形和轴
     - 配置轴标签、标题和网格
     - _Requirements: 3.1, 3.2_
 
-  - [ ] 8.2 实现显示更新
+  - [x] 8.2 实现显示更新
     - 实现`update_display(point_cloud)`方法
     - 清除之前的绘图
     - 使用scatter3D绘制高斯点
     - 应用颜色和大小映射
     - _Requirements: 3.1, 3.2, 3.4_
 
-  - [ ] 8.3 实现事件处理
+  - [x] 8.3 实现事件处理
     - 实现`setup_event_handlers()`方法
     - 连接鼠标拖动事件到相机旋转
     - 连接鼠标滚轮事件到相机缩放
@@ -181,7 +181,7 @@
     - 测试鼠标事件触发正确的相机操作
     - 测试键盘事件触发正确的动作
 
-  - [ ] 8.5 实现截图保存
+  - [x] 8.5 实现截图保存
     - 实现`save_screenshot(filename)`方法
     - 支持PNG和JPEG格式
     - 处理文件I/O错误
