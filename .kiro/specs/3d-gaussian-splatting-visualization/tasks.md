@@ -6,7 +6,7 @@
 
 ## Tasks
 
-- [ ] 1. 设置项目结构和核心接口
+- [x] 1. 设置项目结构和核心接口
   - 创建项目目录结构
   - 创建`gaussian_model.py`定义`Gaussian3D`类
   - 创建`point_cloud.py`定义`GaussianPointCloud`类
