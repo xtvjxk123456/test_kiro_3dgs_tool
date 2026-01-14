@@ -110,8 +110,8 @@
     - 测试视图矩阵的正交性
     - 测试投影矩阵的正确性
 
-- [ ] 6. 实现渲染器
-  - [ ] 6.1 实现深度排序
+- [x] 6. 实现渲染器
+  - [x] 6.1 实现深度排序
     - 实现`sort_by_depth(gaussians, camera)`方法
     - 计算每个高斯到相机的距离
     - 按距离从大到小排序（从后到前）
@@ -121,7 +121,7 @@
     - **Property 9: 深度排序的正确性**
     - **Validates: Requirements 5.2**
 
-  - [ ] 6.3 实现高斯权重计算
+  - [x] 6.3 实现高斯权重计算
     - 实现`compute_gaussian_weights(gaussians, pixels)`方法
     - 对每个像素计算所有高斯的贡献
     - 应用高斯函数计算权重
@@ -131,7 +131,7 @@
     - **Property 10: 高斯权重随距离衰减**
     - **Validates: Requirements 5.3**
 
-  - [ ] 6.5 实现alpha混合
+  - [x] 6.5 实现alpha混合
     - 实现`alpha_blend(colors, alphas)`方法
     - 应用公式: C = Σ(ci * αi * Π(1 - αj)) for j < i
     - 处理透明度累积
@@ -141,7 +141,7 @@
     - **Property 11: Alpha混合保持不透明度**
     - **Validates: Requirements 5.1, 5.5**
 
-  - [ ] 6.7 实现完整的渲染流程
+  - [x] 6.7 实现完整的渲染流程
     - 实现`render(point_cloud, camera)`方法
     - 整合深度排序、权重计算和alpha混合
     - 返回渲染的图像数组
