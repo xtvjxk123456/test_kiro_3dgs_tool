@@ -77,7 +77,7 @@
     - **Property 12: 几何形状点数量**
     - **Validates: Requirements 6.2**
 
-- [ ] 4. Checkpoint - 确保所有测试通过
+- [x] 4. Checkpoint - 确保所有测试通过
   - 确保所有测试通过，如有问题请询问用户。
 
 - [ ] 5. 实现相机控制
