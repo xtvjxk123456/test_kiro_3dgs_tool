@@ -63,9 +63,18 @@ class Visualizer:
         
         Args:
             point_cloud: GaussianPointCloud object
+            
+        Raises:
+            RuntimeError: If plot is not initialized
+            TypeError: If point_cloud is not a GaussianPointCloud
         """
         if self.ax is None:
             raise RuntimeError("Plot not initialized. Call initialize_plot() first.")
+        
+        # Validate point_cloud type
+        from point_cloud import GaussianPointCloud
+        if not isinstance(point_cloud, GaussianPointCloud):
+            raise TypeError(f"point_cloud must be GaussianPointCloud, got {type(point_cloud)}")
         
         # Store point cloud reference
         self.point_cloud = point_cloud
@@ -130,9 +139,19 @@ class Visualizer:
         
         Args:
             camera: Camera object to control (optional)
+            
+        Raises:
+            RuntimeError: If plot is not initialized
+            TypeError: If camera is provided but not a Camera object
         """
         if self.fig is None:
             raise RuntimeError("Plot not initialized. Call initialize_plot() first.")
+        
+        # Validate camera type if provided
+        if camera is not None:
+            from camera import Camera
+            if not isinstance(camera, Camera):
+                raise TypeError(f"camera must be Camera, got {type(camera)}")
         
         # Store camera reference
         if camera is not None:

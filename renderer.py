@@ -31,8 +31,32 @@ class Renderer:
             
         Returns:
             np.ndarray: Rendered image array, shape (height, width, 3), values in [0, 1]
+            
+        Raises:
+            TypeError: If arguments have incorrect types
+            ValueError: If resolution is invalid
         """
-        width, height = resolution
+        # Validate point_cloud type
+        from point_cloud import GaussianPointCloud
+        if not isinstance(point_cloud, GaussianPointCloud):
+            raise TypeError(f"point_cloud must be GaussianPointCloud, got {type(point_cloud)}")
+        
+        # Validate camera type
+        from camera import Camera
+        if not isinstance(camera, Camera):
+            raise TypeError(f"camera must be Camera, got {type(camera)}")
+        
+        # Validate resolution
+        if not isinstance(resolution, (tuple, list)) or len(resolution) != 2:
+            raise ValueError(f"resolution must be a tuple/list of 2 integers, got {resolution}")
+        
+        try:
+            width, height = int(resolution[0]), int(resolution[1])
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"resolution values must be integers: {e}")
+        
+        if width <= 0 or height <= 0:
+            raise ValueError(f"resolution must have positive dimensions, got ({width}, {height})")
         
         # Initialize output image with background color (black)
         image = np.zeros((height, width, 3), dtype=np.float64)
@@ -66,10 +90,24 @@ class Renderer:
         if up_norm > 1e-10:
             up = up / up_norm
         else:
-            up = camera.up / np.linalg.norm(camera.up)
+            # Fallback: normalize camera.up
+            up_norm_orig = np.linalg.norm(camera.up)
+            if up_norm_orig > 1e-10:
+                up = camera.up / up_norm_orig
+            else:
+                # Ultimate fallback
+                up = np.array([0, 1, 0], dtype=np.float64)
         
         # Compute image plane dimensions based on FOV
         fov_rad = np.radians(camera.fov)
+        
+        # Protect against extreme FOV values that could cause numerical issues
+        fov_rad = np.clip(fov_rad, np.radians(1.0), np.radians(179.0))
+        
+        # Protect against zero or negative distance
+        if distance < 1e-6:
+            distance = 1.0  # Use default distance
+        
         plane_height = 2.0 * distance * np.tan(fov_rad / 2.0)
         plane_width = plane_height * camera.aspect_ratio
         
@@ -124,7 +162,19 @@ class Renderer:
             
         Returns:
             List[Gaussian3D]: Sorted list of Gaussians
+            
+        Raises:
+            TypeError: If arguments have incorrect types
         """
+        # Validate gaussians type
+        if not isinstance(gaussians, list):
+            raise TypeError(f"gaussians must be a list, got {type(gaussians)}")
+        
+        # Validate camera type
+        from camera import Camera
+        if not isinstance(camera, Camera):
+            raise TypeError(f"camera must be Camera, got {type(camera)}")
+        
         if not gaussians:
             return []
         
@@ -154,14 +204,24 @@ class Renderer:
             
         Returns:
             np.ndarray: Weight array, shape (num_gaussians, num_pixels) or (num_gaussians,) for single pixel
+            
+        Raises:
+            TypeError: If arguments have incorrect types
+            ValueError: If pixels have invalid shape
         """
+        # Validate gaussians type
+        if not isinstance(gaussians, list):
+            raise TypeError(f"gaussians must be a list, got {type(gaussians)}")
+        
+        # Validate and convert pixels
+        try:
+            pixels = np.atleast_2d(pixels)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Failed to convert pixels to array: {e}")
+        
         if not gaussians:
             # No Gaussians, return empty array
-            pixels = np.atleast_2d(pixels)
             return np.zeros((0, pixels.shape[0]), dtype=np.float64)
-        
-        # Ensure pixels is 2D array (num_pixels, 3)
-        pixels = np.atleast_2d(pixels)
         
         if pixels.shape[1] != 3:
             raise ValueError(f"Pixels must have shape (num_pixels, 3), got {pixels.shape}")
@@ -199,10 +259,17 @@ class Renderer:
             
         Returns:
             np.ndarray: Blended color, shape (3,)
+            
+        Raises:
+            TypeError: If arguments cannot be converted to arrays
+            ValueError: If shapes are invalid or mismatched
         """
-        # Convert to numpy arrays
-        colors = np.atleast_2d(colors)
-        alphas = np.atleast_1d(alphas)
+        # Convert to numpy arrays with validation
+        try:
+            colors = np.atleast_2d(colors)
+            alphas = np.atleast_1d(alphas)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Failed to convert colors/alphas to arrays: {e}")
         
         if colors.shape[0] != alphas.shape[0]:
             raise ValueError(f"Number of colors ({colors.shape[0]}) must match number of alphas ({alphas.shape[0]})")

@@ -91,14 +91,37 @@ class GaussianPointCloud:
             
         Raises:
             ValueError: If num_points <= 0 or radius <= 0
+            TypeError: If parameters cannot be converted to appropriate types
         """
+        # Validate num_points
+        try:
+            num_points = int(num_points)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"num_points must be an integer: {e}")
+        
         if num_points <= 0:
             raise ValueError(f"num_points must be positive, got {num_points}")
+        
+        # Validate radius
+        try:
+            radius = float(radius)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"radius must be a number: {e}")
+        
         if radius <= 0:
             raise ValueError(f"radius must be positive, got {radius}")
         
-        center = np.array(center, dtype=np.float64)
-        color = np.array(color, dtype=np.float64)
+        # Validate and convert center and color
+        try:
+            center = np.array(center, dtype=np.float64)
+            color = np.array(color, dtype=np.float64)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Failed to convert center/color to arrays: {e}")
+        
+        if center.shape != (3,):
+            raise ValueError(f"center must have shape (3,), got {center.shape}")
+        if color.shape != (3,):
+            raise ValueError(f"color must have shape (3,), got {color.shape}")
         
         # Use Fibonacci sphere algorithm for uniform distribution
         # This provides better uniformity than random spherical coordinates
@@ -141,14 +164,37 @@ class GaussianPointCloud:
             
         Raises:
             ValueError: If num_points <= 0 or size <= 0
+            TypeError: If parameters cannot be converted to appropriate types
         """
+        # Validate num_points
+        try:
+            num_points = int(num_points)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"num_points must be an integer: {e}")
+        
         if num_points <= 0:
             raise ValueError(f"num_points must be positive, got {num_points}")
+        
+        # Validate size
+        try:
+            size = float(size)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"size must be a number: {e}")
+        
         if size <= 0:
             raise ValueError(f"size must be positive, got {size}")
         
-        center = np.array(center, dtype=np.float64)
-        color = np.array(color, dtype=np.float64)
+        # Validate and convert center and color
+        try:
+            center = np.array(center, dtype=np.float64)
+            color = np.array(color, dtype=np.float64)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Failed to convert center/color to arrays: {e}")
+        
+        if center.shape != (3,):
+            raise ValueError(f"center must have shape (3,), got {center.shape}")
+        if color.shape != (3,):
+            raise ValueError(f"color must have shape (3,), got {color.shape}")
         
         # Generate random points within the cube
         half_size = size / 2.0

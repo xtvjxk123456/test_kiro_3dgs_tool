@@ -30,12 +30,52 @@ class Camera:
             up: Up direction [x, y, z], default [0, 1, 0]
             fov: Field of view in degrees, default 60.0
             aspect_ratio: Aspect ratio, default 1.0
+            
+        Raises:
+            ValueError: If parameters have invalid shapes or values
+            TypeError: If parameters cannot be converted to arrays
         """
-        self.position = np.array(position if position is not None else [0, 0, 5], dtype=np.float64)
-        self.target = np.array(target if target is not None else [0, 0, 0], dtype=np.float64)
-        self.up = np.array(up if up is not None else [0, 1, 0], dtype=np.float64)
-        self.fov = fov
-        self.aspect_ratio = aspect_ratio
+        # Convert to numpy arrays with type checking
+        try:
+            self.position = np.array(position if position is not None else [0, 0, 5], dtype=np.float64)
+            self.target = np.array(target if target is not None else [0, 0, 0], dtype=np.float64)
+            self.up = np.array(up if up is not None else [0, 1, 0], dtype=np.float64)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Failed to convert camera parameters to numeric types: {e}")
+        
+        # Validate shapes
+        if self.position.shape != (3,):
+            raise ValueError(f"Camera position must have shape (3,), got {self.position.shape}")
+        if self.target.shape != (3,):
+            raise ValueError(f"Camera target must have shape (3,), got {self.target.shape}")
+        if self.up.shape != (3,):
+            raise ValueError(f"Camera up vector must have shape (3,), got {self.up.shape}")
+        
+        # Validate up vector is not zero
+        up_norm = np.linalg.norm(self.up)
+        if up_norm < 1e-10:
+            raise ValueError("Camera up vector cannot be zero")
+        
+        # Normalize up vector
+        self.up = self.up / up_norm
+        
+        # Validate FOV
+        try:
+            self.fov = float(fov)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"FOV must be a number: {e}")
+        
+        if self.fov <= 0 or self.fov >= 180:
+            raise ValueError(f"FOV must be in range (0, 180) degrees, got {self.fov}")
+        
+        # Validate aspect ratio
+        try:
+            self.aspect_ratio = float(aspect_ratio)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Aspect ratio must be a number: {e}")
+        
+        if self.aspect_ratio <= 0:
+            raise ValueError(f"Aspect ratio must be positive, got {self.aspect_ratio}")
     
     def get_view_direction(self):
         """
@@ -67,7 +107,17 @@ class Camera:
         Args:
             azimuth: Azimuth angle in radians (rotation around vertical axis)
             elevation: Elevation angle in radians (rotation around horizontal axis)
+            
+        Raises:
+            TypeError: If angles cannot be converted to numbers
         """
+        # Validate input types
+        try:
+            azimuth = float(azimuth)
+            elevation = float(elevation)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Rotation angles must be numbers: {e}")
+        
         # Get current position relative to target
         relative_pos = self.position - self.target
         distance = np.linalg.norm(relative_pos)
@@ -98,9 +148,19 @@ class Camera:
         
         Args:
             factor: Zoom factor (>1 zooms in, <1 zooms out)
+            
+        Raises:
+            ValueError: If zoom factor is not positive
+            TypeError: If factor cannot be converted to a number
         """
+        # Validate input type
+        try:
+            factor = float(factor)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Zoom factor must be a number: {e}")
+        
         if factor <= 0:
-            raise ValueError("Zoom factor must be positive")
+            raise ValueError(f"Zoom factor must be positive, got {factor}")
         
         # Get direction from target to camera
         direction = self.position - self.target
@@ -129,7 +189,17 @@ class Camera:
         Args:
             dx: Horizontal pan amount
             dy: Vertical pan amount
+            
+        Raises:
+            TypeError: If pan amounts cannot be converted to numbers
         """
+        # Validate input types
+        try:
+            dx = float(dx)
+            dy = float(dy)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Pan amounts must be numbers: {e}")
+        
         # Get camera coordinate system
         view_dir = self.get_view_direction()
         right = np.cross(view_dir, self.up)
@@ -147,7 +217,12 @@ class Camera:
         if up_norm > 1e-10:
             up = up / up_norm
         else:
-            up = self.up
+            # Fallback: use normalized self.up
+            up_norm_orig = np.linalg.norm(self.up)
+            if up_norm_orig > 1e-10:
+                up = self.up / up_norm_orig
+            else:
+                up = np.array([0, 1, 0], dtype=np.float64)
         
         # Calculate pan vector
         pan_vector = right * dx + up * dy
@@ -182,7 +257,13 @@ class Camera:
         if up_norm > 1e-10:
             up = up / up_norm
         else:
-            up = self.up / np.linalg.norm(self.up)
+            # Fallback: normalize the original up vector
+            up_norm_orig = np.linalg.norm(self.up)
+            if up_norm_orig > 1e-10:
+                up = self.up / up_norm_orig
+            else:
+                # Ultimate fallback: use default up
+                up = np.array([0, 1, 0], dtype=np.float64)
         
         # Build view matrix (inverse of camera transform)
         # This transforms world coordinates to camera coordinates
@@ -207,20 +288,29 @@ class Camera:
         Returns:
             np.ndarray: Projection matrix, shape (4, 4)
         """
-        # Convert FOV to radians
+        # Convert FOV to radians and clip to safe range
         fov_rad = np.radians(self.fov)
+        fov_rad = np.clip(fov_rad, np.radians(1.0), np.radians(179.0))
         
         # Set near and far clipping planes
         near = 0.1
         far = 1000.0
         
         # Compute projection parameters
-        f = 1.0 / np.tan(fov_rad / 2.0)
+        # Protect against division by zero with tan
+        tan_half_fov = np.tan(fov_rad / 2.0)
+        if abs(tan_half_fov) < 1e-10:
+            tan_half_fov = 1e-10  # Prevent division by zero
+        
+        f = 1.0 / tan_half_fov
         
         # Build perspective projection matrix
         projection_matrix = np.zeros((4, 4), dtype=np.float64)
         
-        projection_matrix[0, 0] = f / self.aspect_ratio
+        # Protect against zero aspect ratio
+        aspect = self.aspect_ratio if abs(self.aspect_ratio) > 1e-10 else 1.0
+        
+        projection_matrix[0, 0] = f / aspect
         projection_matrix[1, 1] = f
         projection_matrix[2, 2] = (far + near) / (near - far)
         projection_matrix[2, 3] = (2.0 * far * near) / (near - far)
