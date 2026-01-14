@@ -26,8 +26,11 @@ class Camera:
         
         Args:
             position: Camera position [x, y, z], default [0, 0, 5]
+                     Can be list, tuple, or numpy array - automatically converted
             target: Look-at target [x, y, z], default [0, 0, 0]
+                   Can be list, tuple, or numpy array - automatically converted
             up: Up direction [x, y, z], default [0, 1, 0]
+               Can be list, tuple, or numpy array - automatically converted
             fov: Field of view in degrees, default 60.0
             aspect_ratio: Aspect ratio, default 1.0
             
@@ -35,29 +38,10 @@ class Camera:
             ValueError: If parameters have invalid shapes or values
             TypeError: If parameters cannot be converted to arrays
         """
-        # Convert to numpy arrays with type checking
-        try:
-            self.position = np.array(position if position is not None else [0, 0, 5], dtype=np.float64)
-            self.target = np.array(target if target is not None else [0, 0, 0], dtype=np.float64)
-            self.up = np.array(up if up is not None else [0, 1, 0], dtype=np.float64)
-        except (ValueError, TypeError) as e:
-            raise TypeError(f"Failed to convert camera parameters to numeric types: {e}")
-        
-        # Validate shapes
-        if self.position.shape != (3,):
-            raise ValueError(f"Camera position must have shape (3,), got {self.position.shape}")
-        if self.target.shape != (3,):
-            raise ValueError(f"Camera target must have shape (3,), got {self.target.shape}")
-        if self.up.shape != (3,):
-            raise ValueError(f"Camera up vector must have shape (3,), got {self.up.shape}")
-        
-        # Validate up vector is not zero
-        up_norm = np.linalg.norm(self.up)
-        if up_norm < 1e-10:
-            raise ValueError("Camera up vector cannot be zero")
-        
-        # Normalize up vector
-        self.up = self.up / up_norm
+        # Use property setters for automatic type conversion and validation
+        self.position = position if position is not None else [0, 0, 5]
+        self.target = target if target is not None else [0, 0, 0]
+        self.up = up if up is not None else [0, 1, 0]
         
         # Validate FOV
         try:
@@ -76,6 +60,65 @@ class Camera:
         
         if self.aspect_ratio <= 0:
             raise ValueError(f"Aspect ratio must be positive, got {self.aspect_ratio}")
+    
+    # Position property with automatic type conversion
+    @property
+    def position(self):
+        """Get camera position as numpy array."""
+        return self._position
+    
+    @position.setter
+    def position(self, value):
+        """Set camera position with automatic type conversion and validation."""
+        try:
+            self._position = np.array(value, dtype=np.float64)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Failed to convert position to numeric array: {e}")
+        
+        if self._position.shape != (3,):
+            raise ValueError(f"Camera position must have shape (3,), got {self._position.shape}")
+    
+    # Target property with automatic type conversion
+    @property
+    def target(self):
+        """Get camera target as numpy array."""
+        return self._target
+    
+    @target.setter
+    def target(self, value):
+        """Set camera target with automatic type conversion and validation."""
+        try:
+            self._target = np.array(value, dtype=np.float64)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Failed to convert target to numeric array: {e}")
+        
+        if self._target.shape != (3,):
+            raise ValueError(f"Camera target must have shape (3,), got {self._target.shape}")
+    
+    # Up property with automatic type conversion and normalization
+    @property
+    def up(self):
+        """Get camera up vector as normalized numpy array."""
+        return self._up
+    
+    @up.setter
+    def up(self, value):
+        """Set camera up vector with automatic type conversion, validation, and normalization."""
+        try:
+            up_array = np.array(value, dtype=np.float64)
+        except (ValueError, TypeError) as e:
+            raise TypeError(f"Failed to convert up vector to numeric array: {e}")
+        
+        if up_array.shape != (3,):
+            raise ValueError(f"Camera up vector must have shape (3,), got {up_array.shape}")
+        
+        # Validate up vector is not zero
+        up_norm = np.linalg.norm(up_array)
+        if up_norm < 1e-10:
+            raise ValueError("Camera up vector cannot be zero")
+        
+        # Normalize and store
+        self._up = up_array / up_norm
     
     def get_view_direction(self):
         """
