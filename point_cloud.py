@@ -35,7 +35,9 @@ class GaussianPointCloud:
         Args:
             gaussian (Gaussian3D): Gaussian to add
         """
-        pass
+        if not isinstance(gaussian, Gaussian3D):
+            raise TypeError(f"Expected Gaussian3D, got {type(gaussian)}")
+        self.gaussians.append(gaussian)
     
     def remove_gaussian(self, index):
         """
@@ -43,8 +45,15 @@ class GaussianPointCloud:
         
         Args:
             index (int): Index of the Gaussian to remove
+            
+        Raises:
+            IndexError: If index is out of range
         """
-        pass
+        if not isinstance(index, int):
+            raise TypeError(f"Index must be an integer, got {type(index)}")
+        if index < 0 or index >= len(self.gaussians):
+            raise IndexError(f"Index {index} out of range for point cloud with {len(self.gaussians)} points")
+        self.gaussians.pop(index)
     
     def get_positions(self):
         """
@@ -53,7 +62,9 @@ class GaussianPointCloud:
         Returns:
             np.ndarray: Array of positions, shape (num_points, 3)
         """
-        pass
+        if len(self.gaussians) == 0:
+            return np.empty((0, 3), dtype=np.float64)
+        return np.array([g.position for g in self.gaussians], dtype=np.float64)
     
     def get_colors(self):
         """
@@ -62,28 +73,98 @@ class GaussianPointCloud:
         Returns:
             np.ndarray: Array of colors, shape (num_points, 3)
         """
-        pass
+        if len(self.gaussians) == 0:
+            return np.empty((0, 3), dtype=np.float64)
+        return np.array([g.color for g in self.gaussians], dtype=np.float64)
     
     def create_sphere(self, center, radius, num_points, color):
         """
         Create a spherical point cloud.
+        
+        Uses spherical coordinates to uniformly distribute points on a sphere.
         
         Args:
             center: Center position [x, y, z]
             radius: Sphere radius
             num_points: Number of points to generate
             color: RGB color [r, g, b]
+            
+        Raises:
+            ValueError: If num_points <= 0 or radius <= 0
         """
-        pass
+        if num_points <= 0:
+            raise ValueError(f"num_points must be positive, got {num_points}")
+        if radius <= 0:
+            raise ValueError(f"radius must be positive, got {radius}")
+        
+        center = np.array(center, dtype=np.float64)
+        color = np.array(color, dtype=np.float64)
+        
+        # Use Fibonacci sphere algorithm for uniform distribution
+        # This provides better uniformity than random spherical coordinates
+        golden_ratio = (1 + np.sqrt(5)) / 2
+        
+        for i in range(num_points):
+            # Fibonacci sphere algorithm
+            theta = 2 * np.pi * i / golden_ratio
+            phi = np.arccos(1 - 2 * (i + 0.5) / num_points)
+            
+            # Convert spherical to Cartesian coordinates
+            x = radius * np.sin(phi) * np.cos(theta)
+            y = radius * np.sin(phi) * np.sin(theta)
+            z = radius * np.cos(phi)
+            
+            position = center + np.array([x, y, z])
+            
+            # Create Gaussian with small scale for point-like appearance
+            scale = [radius * 0.05, radius * 0.05, radius * 0.05]
+            
+            gaussian = Gaussian3D(
+                position=position,
+                scale=scale,
+                color=color,
+                opacity=0.8
+            )
+            self.add_gaussian(gaussian)
     
     def create_cube(self, center, size, num_points, color):
         """
         Create a cubic point cloud.
         
+        Randomly distributes points within a cube volume.
+        
         Args:
             center: Center position [x, y, z]
-            size: Cube size
+            size: Cube size (edge length)
             num_points: Number of points to generate
             color: RGB color [r, g, b]
+            
+        Raises:
+            ValueError: If num_points <= 0 or size <= 0
         """
-        pass
+        if num_points <= 0:
+            raise ValueError(f"num_points must be positive, got {num_points}")
+        if size <= 0:
+            raise ValueError(f"size must be positive, got {size}")
+        
+        center = np.array(center, dtype=np.float64)
+        color = np.array(color, dtype=np.float64)
+        
+        # Generate random points within the cube
+        half_size = size / 2.0
+        
+        for i in range(num_points):
+            # Random position within cube [-half_size, half_size] in each dimension
+            offset = np.random.uniform(-half_size, half_size, size=3)
+            position = center + offset
+            
+            # Create Gaussian with small scale for point-like appearance
+            scale = [size * 0.05, size * 0.05, size * 0.05]
+            
+            gaussian = Gaussian3D(
+                position=position,
+                scale=scale,
+                color=color,
+                opacity=0.8
+            )
+            self.add_gaussian(gaussian)

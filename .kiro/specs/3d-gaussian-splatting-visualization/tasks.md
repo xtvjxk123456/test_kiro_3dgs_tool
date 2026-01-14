@@ -53,8 +53,8 @@
     - **Property 5: 各向异性缩放独立性**
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4**
 
-- [ ] 3. 实现点云管理
-  - [ ] 3.1 实现`GaussianPointCloud`类的基本操作
+- [x] 3. 实现点云管理
+  - [x] 3.1 实现`GaussianPointCloud`类的基本操作
     - 实现`__init__`方法初始化空列表
     - 实现`add_gaussian(gaussian)`方法
     - 实现`remove_gaussian(index)`方法
@@ -66,7 +66,7 @@
     - **Property 2: 可配置点数量**
     - **Validates: Requirements 1.2**
 
-  - [ ] 3.3 实现几何形状生成
+  - [x] 3.3 实现几何形状生成
     - 实现`create_sphere(center, radius, num_points, color)`方法
     - 使用球面坐标均匀分布点
     - 实现`create_cube(center, size, num_points, color)`方法
