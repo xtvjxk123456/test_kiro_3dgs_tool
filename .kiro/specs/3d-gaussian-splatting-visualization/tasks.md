@@ -80,15 +80,15 @@
 - [x] 4. Checkpoint - 确保所有测试通过
   - 确保所有测试通过，如有问题请询问用户。
 
-- [ ] 5. 实现相机控制
-  - [ ] 5.1 实现`Camera`类的基本功能
+- [x] 5. 实现相机控制
+  - [x] 5.1 实现`Camera`类的基本功能
     - 实现`__init__`方法初始化相机参数
     - 设置默认值：position=[0, 0, 5], target=[0, 0, 0], up=[0, 1, 0]
     - 实现`get_view_direction()`计算归一化视图方向
     - 实现`get_distance_to_target()`计算到目标的距离
     - _Requirements: 4.1, 4.2, 4.3_
 
-  - [ ] 5.2 实现相机变换操作
+  - [x] 5.2 实现相机变换操作
     - 实现`rotate(azimuth, elevation)`方法
     - 使用球面坐标围绕目标旋转相机
     - 实现`zoom(factor)`方法改变到目标的距离
@@ -101,7 +101,7 @@
     - **Property 8: 相机平移的一致性**
     - **Validates: Requirements 4.1, 4.2, 4.3**
 
-  - [ ] 5.4 实现相机矩阵计算
+  - [x] 5.4 实现相机矩阵计算
     - 实现`get_view_matrix()`计算视图变换矩阵
     - 实现`get_projection_matrix()`计算投影矩阵
     - _Requirements: 4.1_
