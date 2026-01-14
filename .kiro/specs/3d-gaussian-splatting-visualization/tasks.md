@@ -17,8 +17,8 @@
   - 设置`requirements.txt`包含必要的依赖（numpy, matplotlib, scipy, hypothesis）
   - _Requirements: 1.1, 2.1, 3.1, 4.1, 5.1_
 
-- [ ] 2. 实现高斯模型核心功能
-  - [ ] 2.1 实现`Gaussian3D`类的数据结构和初始化
+- [x] 2. 实现高斯模型核心功能
+  - [x] 2.1 实现`Gaussian3D`类的数据结构和初始化
     - 定义`__init__`方法接受position, scale, rotation, color, opacity参数
     - 实现参数验证（范围检查、类型检查）
     - 添加默认值处理
@@ -28,7 +28,7 @@
     - **Property 1: 高斯数据结构完整性**
     - **Validates: Requirements 1.1, 1.3, 1.4, 1.5**
 
-  - [ ] 2.3 实现协方差矩阵计算
+  - [x] 2.3 实现协方差矩阵计算
     - 实现`compute_covariance_matrix()`方法
     - 从四元数构建旋转矩阵
     - 从scale构建缩放矩阵
@@ -40,7 +40,7 @@
     - 测试已知旋转和缩放的结果
     - 测试对称性
 
-  - [ ] 2.5 实现高斯函数评估
+  - [x] 2.5 实现高斯函数评估
     - 实现`evaluate(point)`方法
     - 应用公式: G(x) = exp(-0.5 * (x - μ)ᵀ Σ⁻¹ (x - μ))
     - 处理奇异矩阵（添加正则化）
