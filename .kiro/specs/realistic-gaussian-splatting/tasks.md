@@ -73,15 +73,15 @@
     - **Validates: Requirements 7.2, 7.3, 7.4, 7.5**
 
 
-- [ ] 5. 扩展Camera类
-  - [ ] 5.1 添加视图矩阵和投影矩阵方法
+- [x] 5. 扩展Camera类
+  - [x] 5.1 添加视图矩阵和投影矩阵方法
     - 实现get_view_matrix()
     - 实现get_projection_matrix()
     - 实现get_focal_lengths()
     - 添加详细的矩阵构建注释
     - _Requirements: 1.1, 13.2_
 
-  - [ ] 5.2 实现Jacobian矩阵计算
+  - [x] 5.2 实现Jacobian矩阵计算
     - 实现compute_jacobian()方法
     - 添加详细的数学公式注释
     - 处理边界情况（depth接近0）
