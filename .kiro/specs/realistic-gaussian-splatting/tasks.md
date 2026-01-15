@@ -93,13 +93,13 @@
     - 测试焦距计算
     - _Requirements: 3.1_
 
-- [ ] 6. 实现Rasterizer核心功能
-  - [ ] 6.1 创建rasterizer.py模块和GaussianRasterizer类
+- [x] 6. 实现Rasterizer核心功能
+  - [x] 6.1 创建rasterizer.py模块和GaussianRasterizer类
     - 实现初始化方法
     - 设置相机和图像尺寸
     - _Requirements: 1.1_
 
-  - [ ] 6.2 实现3D到2D投影
+  - [x] 6.2 实现3D到2D投影
     - 实现project_gaussian_to_2d()方法
     - 计算3D协方差矩阵
     - 应用视图变换
@@ -110,19 +110,19 @@
     - 添加详细的逐步注释
     - _Requirements: 1.1, 1.2, 3.1, 3.2, 3.5, 13.2, 13.8_
 
-  - [ ] 6.3 实现特征值计算
+  - [x] 6.3 实现特征值计算
     - 实现compute_eigenvalues()方法
     - 使用解析公式计算2x2矩阵特征值
     - 添加数学公式注释
     - _Requirements: 1.5, 13.2_
 
-  - [ ] 6.4 实现影响半径计算
+  - [x] 6.4 实现影响半径计算
     - 实现compute_influence_radius()方法
     - 公式: r = 3 * sqrt(max_eigenvalue)
     - 添加3σ规则的解释注释
     - _Requirements: 4.5, 13.2_
 
-  - [ ] 6.5 实现2D高斯评估
+  - [x] 6.5 实现2D高斯评估
     - 实现evaluate_gaussian_2d()方法
     - 计算马氏距离
     - 评估高斯函数
