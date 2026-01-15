@@ -29,8 +29,8 @@
     - **Property 8: 球谐函数颜色范围**
     - **Validates: Requirements 5.2, 5.4, 5.5**
 
-- [ ] 3. 扩展Gaussian3D类支持球谐函数
-  - [ ] 3.1 添加球谐系数属性到Gaussian3D
+- [x] 3. 扩展Gaussian3D类支持球谐函数
+  - [x] 3.1 添加球谐系数属性到Gaussian3D
     - 添加sh_coeffs和sh_degree属性
     - 实现evaluate_color方法
     - 保持向后兼容（支持简单RGB颜色）
