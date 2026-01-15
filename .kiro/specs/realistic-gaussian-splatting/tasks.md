@@ -164,46 +164,46 @@
     - **Property 18: 不透明度剔除正确性**
     - **Validates: Requirements 4.1, 4.2, 4.4**
 
-- [ ] 8. 实现Tile-Based Renderer
-  - [ ] 8.1 创建tile_renderer.py模块和TileBasedRenderer类
+- [x] 8. 实现Tile-Based Renderer
+  - [x] 8.1 创建tile_renderer.py模块和TileBasedRenderer类
     - 实现初始化方法
     - 设置图像尺寸和瓦片大小
     - _Requirements: 2.1_
 
-  - [ ] 8.2 实现瓦片网格计算
+  - [x] 8.2 实现瓦片网格计算
     - 实现compute_tile_grid()方法
     - 计算瓦片数量
     - 添加注释说明瓦片划分策略
     - _Requirements: 2.1, 13.2_
 
-  - [ ] 8.3 实现高斯到瓦片的分配
+  - [x] 8.3 实现高斯到瓦片的分配
     - 实现assign_gaussians_to_tiles()方法
     - 对每个高斯计算影响的瓦片范围
     - 构建瓦片到高斯的映射
     - 添加详细注释说明分配算法
     - _Requirements: 2.2, 13.2, 13.8_
 
-  - [ ] 8.4 实现深度排序
+  - [x] 8.4 实现深度排序
     - 实现sort_gaussians_by_depth()方法
     - 按深度从后到前排序
     - 添加注释说明排序的重要性
     - _Requirements: 2.3, 6.1, 13.2_
 
-  - [ ] 8.5 实现Alpha混合
+  - [x] 8.5 实现Alpha混合
     - 实现alpha_blend()辅助函数
     - 应用前到后混合公式
     - 实现早停优化
     - 添加详细的公式注释
     - _Requirements: 6.2, 6.3, 6.4, 13.2, 13.8_
 
-  - [ ] 8.6 实现单个瓦片渲染
+  - [x] 8.6 实现单个瓦片渲染
     - 实现render_tile()方法
     - 遍历瓦片内的像素
     - 对每个像素评估高斯并混合
     - 添加详细的逐步注释
     - _Requirements: 2.4, 13.2, 13.8_
 
-  - [ ] 8.7 实现完整图像渲染
+  - [x] 8.7 实现完整图像渲染
     - 实现render()主方法
     - 集成所有步骤：投影、剔除、分配、排序、渲染
     - 组合瓦片到最终图像
