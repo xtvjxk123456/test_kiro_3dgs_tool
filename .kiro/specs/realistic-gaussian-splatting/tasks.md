@@ -12,8 +12,8 @@
   - 设置测试框架配置
   - _Requirements: 8.1, 8.2, 13.1_
 
-- [ ] 2. 实现球谐函数模块
-  - [ ] 2.1 创建spherical_harmonics.py模块
+- [x] 2. 实现球谐函数模块
+  - [x] 2.1 创建spherical_harmonics.py模块
     - 实现SH度数0（常数）评估函数
     - 实现SH度数1（线性）评估函数
     - 添加详细的数学公式注释
