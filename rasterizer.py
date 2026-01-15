@@ -602,3 +602,210 @@ class GaussianRasterizer:
         weight = np.clip(weight, 0.0, 1.0)
         
         return float(weight)
+
+    
+    def frustum_cull(self, gaussian: Gaussian3D, 
+                    min_opacity_threshold: float = 0.01) -> bool:
+        """
+        Perform view frustum culling on a 3D Gaussian.
+        
+        Frustum culling is a critical optimization that removes Gaussians that
+        cannot contribute to the final rendered image. This significantly reduces
+        the number of Gaussians that need to be processed during rendering.
+        
+        Culling Strategy:
+        ----------------
+        This method implements a conservative culling approach with three tests:
+        
+        1. **Depth Test**: Remove Gaussians behind the camera
+           - In view space, camera looks down -Z axis
+           - Valid Gaussians have z < 0 (in front of camera)
+           - We also check against the near clipping plane
+        
+        2. **Opacity Test**: Remove nearly transparent Gaussians
+           - Gaussians with opacity < threshold contribute negligibly
+           - Default threshold: 0.01 (1% opacity)
+           - These Gaussians would be invisible in the final image
+        
+        3. **Boundary Test**: Remove Gaussians outside the view frustum
+           - Simplified sphere-frustum intersection test
+           - Uses a conservative bounding sphere around the Gaussian
+           - Sphere radius based on maximum scale component
+           - Tests against frustum planes (left, right, top, bottom)
+        
+        Mathematical Details:
+        --------------------
+        
+        **Depth Test:**
+        Transform Gaussian center to view space and check z-coordinate:
+          point_view = W * point_world
+          valid if point_view.z < -near_plane
+        
+        **Opacity Test:**
+        Simply check if opacity >= min_opacity_threshold
+        
+        **Boundary Test (Simplified Sphere Test):**
+        1. Compute bounding sphere radius:
+           radius = max(scale_x, scale_y, scale_z) * 3.0
+           The factor of 3.0 accounts for the 3σ extent of the Gaussian
+        
+        2. Project sphere center to screen space
+        
+        3. Test if sphere intersects view frustum:
+           - Left plane: x_screen + radius >= 0
+           - Right plane: x_screen - radius < image_width
+           - Top plane: y_screen + radius >= 0
+           - Bottom plane: y_screen - radius < image_height
+        
+        Conservative Culling:
+        --------------------
+        This implementation is intentionally conservative (may keep some
+        Gaussians that don't actually contribute). This is preferable to
+        aggressive culling which might incorrectly remove visible Gaussians.
+        
+        The sphere test is conservative because:
+        - We use the maximum scale (not the actual ellipsoid shape)
+        - We use 3σ extent (captures 99.7% of Gaussian mass)
+        - We don't account for rotation (sphere is orientation-independent)
+        
+        Performance Impact:
+        ------------------
+        Effective culling can reduce rendering time by 50-90% for typical scenes:
+        - Removes Gaussians behind camera (often 50% of scene)
+        - Removes transparent Gaussians (varies by scene)
+        - Removes off-screen Gaussians (depends on camera view)
+        
+        Args:
+            gaussian: 3D Gaussian primitive to test
+            min_opacity_threshold: Minimum opacity for rendering (default: 0.01)
+                                  Gaussians below this threshold are culled
+        
+        Returns:
+            bool: True if Gaussian should be KEPT (not culled)
+                 False if Gaussian should be CULLED (removed from rendering)
+        
+        Example:
+            >>> # Gaussian in front of camera with good opacity
+            >>> gaussian = Gaussian3D(position=[0, 0, -5], opacity=0.8)
+            >>> keep = rasterizer.frustum_cull(gaussian)
+            >>> print(f"Keep Gaussian: {keep}")  # Should be True
+            
+            >>> # Gaussian behind camera
+            >>> gaussian_behind = Gaussian3D(position=[0, 0, 5], opacity=0.8)
+            >>> keep = rasterizer.frustum_cull(gaussian_behind)
+            >>> print(f"Keep Gaussian: {keep}")  # Should be False
+            
+            >>> # Nearly transparent Gaussian
+            >>> gaussian_transparent = Gaussian3D(position=[0, 0, -5], opacity=0.001)
+            >>> keep = rasterizer.frustum_cull(gaussian_transparent)
+            >>> print(f"Keep Gaussian: {keep}")  # Should be False
+        """
+        # ===================================================================
+        # Test 1: Opacity Threshold Test
+        # ===================================================================
+        # Remove Gaussians that are too transparent to contribute meaningfully
+        # to the final image. This is the fastest test, so we do it first.
+        
+        if gaussian.opacity < min_opacity_threshold:
+            # Gaussian is too transparent, cull it
+            return False
+        
+        # ===================================================================
+        # Test 2: Depth Test (Behind Camera)
+        # ===================================================================
+        # Transform Gaussian position to view/camera space to check if it's
+        # in front of the camera and beyond the near clipping plane.
+        
+        # Get view matrix (world to camera transform)
+        view_matrix = self.camera.get_view_matrix()  # (4, 4)
+        
+        # Convert position to homogeneous coordinates [x, y, z, 1]
+        position_homogeneous = np.append(gaussian.position, 1.0)  # (4,)
+        
+        # Transform to view space
+        position_view = view_matrix @ position_homogeneous  # (4,)
+        
+        # Extract z-coordinate in view space
+        # In view space, camera looks down -Z axis, so valid points have z < 0
+        z_view = position_view[2]
+        
+        # Check if Gaussian is behind camera or too close to near plane
+        # We use a small epsilon for numerical stability
+        epsilon = 1e-6
+        # Near clipping plane distance (matches Camera.get_projection_matrix)
+        near_plane = 0.1
+        
+        # Gaussian is behind camera if z_view >= -epsilon
+        # Gaussian is too close if z_view > -near_plane
+        if z_view >= -epsilon or z_view > -near_plane:
+            # Gaussian is behind camera or too close, cull it
+            return False
+        
+        # ===================================================================
+        # Test 3: Boundary Test (Simplified Sphere-Frustum Intersection)
+        # ===================================================================
+        # Check if the Gaussian's bounding sphere intersects the view frustum.
+        # This is a conservative test using a sphere instead of the actual
+        # ellipsoid shape.
+        
+        # Step 3a: Compute bounding sphere radius
+        # Use the maximum scale component to get a conservative bound
+        # Multiply by 3.0 to account for 3σ extent (99.7% of Gaussian mass)
+        max_scale = np.max(gaussian.scale)
+        bounding_radius = max_scale * 3.0
+        
+        # Step 3b: Project Gaussian center to screen space
+        # We need to check if the sphere (in screen space) intersects the image
+        
+        # Compute screen coordinates using perspective projection
+        # x_screen = focal_x * x_view / z_view + image_width / 2
+        # y_screen = focal_y * y_view / z_view + image_height / 2
+        x_view = position_view[0]
+        y_view = position_view[1]
+        
+        # Prevent division by zero (should not happen after depth test, but be safe)
+        if abs(z_view) < epsilon:
+            z_view = -epsilon
+        
+        # Project to screen coordinates (pixel space)
+        x_screen = (self.focal_x * x_view / z_view) + (self.image_width / 2.0)
+        y_screen = (self.focal_y * y_view / z_view) + (self.image_height / 2.0)
+        
+        # Step 3c: Compute screen-space radius
+        # The bounding sphere's radius in screen space depends on depth
+        # Approximate screen-space radius: radius_screen ≈ focal * radius_3d / depth
+        # We use the average focal length for simplicity
+        focal_avg = (self.focal_x + self.focal_y) / 2.0
+        depth = abs(z_view)
+        radius_screen = (focal_avg * bounding_radius) / depth
+        
+        # Step 3d: Test against image boundaries
+        # Check if the sphere intersects the image rectangle
+        # We add the radius to account for the sphere's extent
+        
+        # Left boundary: sphere must extend into image (x + radius >= 0)
+        if x_screen + radius_screen < 0:
+            return False
+        
+        # Right boundary: sphere must start before right edge (x - radius < width)
+        if x_screen - radius_screen >= self.image_width:
+            return False
+        
+        # Top boundary: sphere must extend into image (y + radius >= 0)
+        if y_screen + radius_screen < 0:
+            return False
+        
+        # Bottom boundary: sphere must start before bottom edge (y - radius < height)
+        if y_screen - radius_screen >= self.image_height:
+            return False
+        
+        # ===================================================================
+        # All Tests Passed - Keep Gaussian
+        # ===================================================================
+        # The Gaussian passed all culling tests:
+        # 1. Opacity is sufficient (>= threshold)
+        # 2. Gaussian is in front of camera (beyond near plane)
+        # 3. Gaussian's bounding sphere intersects the view frustum
+        #
+        # This Gaussian should be rendered.
+        return True
