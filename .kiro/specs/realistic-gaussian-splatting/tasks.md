@@ -286,14 +286,92 @@
     - 输出性能报告
     - _Requirements: 10.5_
 
-- [ ] 12. 更新文档
-  - [ ] 12.1 更新README.md - 渲染管线章节
+- [ ] 12. Numba JIT性能优化
+  - [ ] 12.1 添加Numba依赖和配置
+    - 更新requirements.txt添加numba
+    - 创建numba配置文件（如需要）
+    - 添加Numba导入和版本检查
+    - _Requirements: 8.5_
+
+  - [ ] 12.2 优化Rasterizer核心函数
+    - [ ] 12.2.1 为compute_eigenvalues添加@jit装饰器
+      - 使用@jit(nopython=True)
+      - 确保函数只使用NumPy操作
+      - 测试性能提升
+      - _Requirements: 1.5, 8.5_
+
+    - [ ] 12.2.2 为evaluate_gaussian_2d添加@jit装饰器
+      - 优化马氏距离计算
+      - 优化指数计算
+      - 测试数值稳定性
+      - _Requirements: 1.3, 1.4, 8.5_
+
+    - [ ] 12.2.3 为compute_covariance_3d添加@jit装饰器
+      - 优化矩阵乘法
+      - 优化四元数到旋转矩阵转换
+      - 测试正确性
+      - _Requirements: 1.2, 8.5_
+
+  - [ ] 12.3 优化TileRenderer核心循环
+    - [ ] 12.3.1 为render_tile内部循环添加JIT优化
+      - 提取像素遍历循环为独立函数
+      - 添加@jit(nopython=True, parallel=True)
+      - 使用prange进行并行化
+      - _Requirements: 2.4, 8.5_
+
+    - [ ] 12.3.2 为alpha_blend添加@jit装饰器
+      - 优化累积计算
+      - 优化早停逻辑
+      - 测试性能提升
+      - _Requirements: 6.2, 6.3, 8.5_
+
+  - [ ] 12.4 优化球谐函数评估
+    - [ ] 12.4.1 为evaluate_sh_degree_0添加@jit装饰器
+      - 优化常数计算
+      - 测试正确性
+      - _Requirements: 5.2, 8.5_
+
+    - [ ] 12.4.2 为evaluate_sh_degree_1添加@jit装饰器
+      - 优化向量点积
+      - 优化颜色累加
+      - 测试正确性
+      - _Requirements: 5.3, 8.5_
+
+  - [ ] 12.5 批量操作优化
+    - [ ] 12.5.1 创建批量投影函数
+      - 实现project_gaussians_batch（批量投影）
+      - 使用向量化操作处理多个高斯
+      - 添加@jit装饰器
+      - _Requirements: 1.1, 8.5_
+
+    - [ ] 12.5.2 创建批量剔除函数
+      - 实现frustum_cull_batch（批量剔除）
+      - 使用向量化操作
+      - 添加@jit装饰器
+      - _Requirements: 4.1, 8.5_
+
+  - [ ]* 12.6 性能基准测试和验证
+    - 创建性能对比脚本
+    - 测试优化前后的渲染时间
+    - 验证优化后结果的正确性
+    - 记录性能提升数据
+    - _Requirements: 8.5, 10.5_
+
+  - [ ] 12.7 添加Numba优化文档
+    - 在代码中添加Numba使用注释
+    - 说明哪些函数被JIT编译
+    - 说明性能提升预期
+    - 添加Numba故障排除指南
+    - _Requirements: 13.2_
+
+- [ ] 13. 更新文档
+  - [ ] 13.1 更新README.md - 渲染管线章节
     - 添加"渲染管线详解"章节
     - 包含流程图（Mermaid）
     - 解释每个步骤
     - _Requirements: 13.3, 13.4_
 
-  - [ ] 12.2 更新README.md - 数学原理章节
+  - [ ] 13.2 更新README.md - 数学原理章节
     - 添加"数学原理"章节
     - 解释3D高斯表示
     - 解释协方差矩阵分解
@@ -301,65 +379,70 @@
     - 包含数学公式
     - _Requirements: 13.3, 13.6_
 
-  - [ ] 12.3 更新README.md - 使用示例章节
+  - [ ] 13.3 更新README.md - 使用示例章节
     - 添加基本渲染示例
     - 添加从PLY加载示例
     - 添加高级配置示例
     - _Requirements: 13.3_
 
-  - [ ] 12.4 更新README.md - 性能优化章节
+  - [ ] 13.4 更新README.md - 性能优化章节
     - 添加性能优化建议
     - 解释瓦片大小选择
     - 解释剔除策略
+    - 添加Numba JIT优化说明
     - _Requirements: 13.3_
 
-  - [ ] 12.5 更新README.md - 参考文献章节
+  - [ ] 13.5 更新README.md - 参考文献章节
     - 添加3D Gaussian Splatting论文
     - 添加EWA Splatting论文
     - 添加球谐函数参考
     - 添加相关资源链接
     - _Requirements: 13.7_
 
-  - [ ] 12.6 创建RENDERING_PIPELINE.md详细文档
+  - [ ] 13.6 创建RENDERING_PIPELINE.md详细文档
     - 详细说明每个渲染步骤
     - 包含代码示例
     - 包含数学推导
     - 包含可视化图表
     - _Requirements: 13.3, 13.4, 13.6_
 
-- [ ] 13. 最终测试和验证
-  - [ ]* 13.1 运行所有单元测试
+- [ ] 14. 最终测试和验证
+  - [ ]* 14.1 运行所有单元测试
     - 确保所有测试通过
     - 检查代码覆盖率
     - _Requirements: 所有_
 
-  - [ ]* 13.2 运行所有属性测试
+  - [ ]* 14.2 运行所有属性测试
     - 确保所有属性测试通过
     - 验证100+次迭代
     - _Requirements: 所有_
 
-  - [ ] 13.3 手动测试渲染质量
+  - [ ] 14.3 手动测试渲染质量
     - 测试不同场景
     - 验证渲染结果正确性
     - 对比legacy和realistic模式
+    - 验证Numba优化后结果一致性
     - _Requirements: 10.3_
 
-  - [ ] 13.4 性能基准测试
+  - [ ] 14.4 性能基准测试
     - 运行性能测试
-    - 记录结果
+    - 记录优化前后的性能数据
     - 验证性能符合预期
+    - 生成性能对比报告
     - _Requirements: 10.5_
 
-  - [ ] 13.5 文档审查
+  - [ ] 14.5 文档审查
     - 检查所有文档完整性
     - 验证代码注释质量
     - 确保数学公式正确
+    - 验证Numba优化文档完整
     - _Requirements: 13.1-13.8_
 
-- [ ] 14. Final Checkpoint - 项目完成
+- [ ] 15. Final Checkpoint - 项目完成
   - 确保所有测试通过
   - 确保文档完整
   - 确保示例可运行
+  - 验证性能提升达到预期
   - 询问用户反馈和改进建议
 
 ## Notes
@@ -376,13 +459,13 @@
 **高优先级（必须实现）：**
 - Tasks 1-9: 核心渲染功能
 - Task 10: 主程序集成
-- Task 12: 文档更新
+- Task 12: Numba JIT性能优化（新增！）
+- Task 13: 文档更新
 
 **中优先级（建议实现）：**
 - Task 11: 示例和演示
-- Task 13: 测试和验证
+- Task 14: 测试和验证
 
 **低优先级（可选）：**
 - 所有标记`*`的测试任务（如果时间充足再实现）
-- Numba JIT优化（可以作为后续改进）
 
