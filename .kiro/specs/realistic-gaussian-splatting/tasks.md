@@ -364,14 +364,14 @@
     - 添加Numba故障排除指南
     - _Requirements: 13.2_
 
-- [ ] 13. 更新文档
-  - [ ] 13.1 更新README.md - 渲染管线章节
+- [x] 13. 更新文档
+  - [x] 13.1 更新README.md - 渲染管线章节
     - 添加"渲染管线详解"章节
     - 包含流程图（Mermaid）
     - 解释每个步骤
     - _Requirements: 13.3, 13.4_
 
-  - [ ] 13.2 更新README.md - 数学原理章节
+  - [x] 13.2 更新README.md - 数学原理章节
     - 添加"数学原理"章节
     - 解释3D高斯表示
     - 解释协方差矩阵分解
@@ -379,27 +379,27 @@
     - 包含数学公式
     - _Requirements: 13.3, 13.6_
 
-  - [ ] 13.3 更新README.md - 使用示例章节
+  - [x] 13.3 更新README.md - 使用示例章节
     - 添加基本渲染示例
     - 添加从PLY加载示例
     - 添加高级配置示例
     - _Requirements: 13.3_
 
-  - [ ] 13.4 更新README.md - 性能优化章节
+  - [x] 13.4 更新README.md - 性能优化章节
     - 添加性能优化建议
     - 解释瓦片大小选择
     - 解释剔除策略
     - 添加Numba JIT优化说明
     - _Requirements: 13.3_
 
-  - [ ] 13.5 更新README.md - 参考文献章节
+  - [x] 13.5 更新README.md - 参考文献章节
     - 添加3D Gaussian Splatting论文
     - 添加EWA Splatting论文
     - 添加球谐函数参考
     - 添加相关资源链接
     - _Requirements: 13.7_
 
-  - [ ] 13.6 创建RENDERING_PIPELINE.md详细文档
+  - [x] 13.6 创建RENDERING_PIPELINE.md详细文档
     - 详细说明每个渲染步骤
     - 包含代码示例
     - 包含数学推导
