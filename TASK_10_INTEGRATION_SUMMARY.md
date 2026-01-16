@@ -1,8 +1,12 @@
 # Task 10: Main Program Integration - Implementation Summary
 
+> **Update (January 2026)**: The legacy Matplotlib-based rendering mode has been removed from the project. This document describes the historical implementation when both modes were supported. The project now exclusively uses the realistic 3D Gaussian Splatting rendering pipeline.
+
 ## Overview
 
 Successfully implemented complete integration of the realistic 3D Gaussian Splatting rendering pipeline into the main program. The system now supports two rendering modes with full backward compatibility.
+
+**Note**: As of January 2026, only the realistic rendering mode remains in the codebase.
 
 ## Implementation Details
 

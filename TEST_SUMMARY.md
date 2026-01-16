@@ -1,5 +1,7 @@
 # Test Summary - 3D Gaussian Splatting Visualization
 
+> **Update (January 2026)**: The legacy Matplotlib-based rendering mode (Visualizer) has been removed from the project. This document describes historical test results when the Visualizer component was part of the system. The project now exclusively uses the realistic 3D Gaussian Splatting rendering pipeline.
+
 ## Test Execution Date
 2026-01-14
 

@@ -10,16 +10,19 @@
 - **颜色**: RGB颜色值
 - **不透明度**: 控制透明度
 
-本项目提供了一个交互式可视化系统，帮助用户直观地理解这项技术的基本原理。
+本项目提供了一个可视化系统，帮助用户直观地理解这项技术的基本原理。
+
+> **注意**: 从2026年1月起，本项目已移除了基于Matplotlib的交互式可视化模式（legacy mode），现在专注于完整的3D高斯泼溅渲染管线，提供更高质量的渲染效果。
 
 ### 主要特性
 
-- ✨ **交互式3D可视化**: 使用Matplotlib创建的交互式3D视图
-- 🎮 **相机控制**: 支持旋转、缩放和平移操作
+- ✨ **真实渲染**: 完整的3D高斯泼溅渲染管线
+- 🎮 **瓦片化渲染**: 高效的基于瓦片的光栅化
 - 🎨 **多种几何形状**: 支持球体和立方体的高斯点云生成
-- 📸 **截图保存**: 可以保存当前视图为图像文件
+- 📸 **高质量输出**: 可以保存高分辨率渲染图像
 - ⚙️ **命令行配置**: 灵活的命令行参数支持
 - 🧮 **数学精确性**: 实现了完整的3D高斯函数计算
+- 🚀 **性能优化**: 使用Numba JIT编译加速关键函数
 
 ## 安装说明
 
@@ -57,29 +60,11 @@
 
 ### 基本渲染示例
 
-#### 1. 使用Legacy模式快速预览
-
-运行默认演示场景：
-```bash
-python main.py
-```
-
-或明确指定legacy模式：
-```bash
-python main.py --render-mode legacy
-```
-
-这将创建一个包含多个彩色几何形状的演示场景：
-- 左侧红色球体
-- 右侧蓝色立方体
-- 上方绿色球体
-- 下方黄色球体
-
-#### 2. 使用Realistic模式渲染
+#### 1. 运行默认演示场景
 
 使用完整的3D高斯泼溅渲染管线：
 ```bash
-python main.py --render-mode realistic
+python main.py
 ```
 
 这将：
@@ -88,10 +73,16 @@ python main.py --render-mode realistic
 - 执行瓦片化渲染
 - 生成高质量图像
 
-#### 3. 保存渲染结果
+创建一个包含多个彩色几何形状的演示场景：
+- 左侧红色球体
+- 右侧蓝色立方体
+- 上方绿色球体
+- 下方黄色球体
+
+#### 2. 保存渲染结果
 
 ```bash
-python main.py --render-mode realistic --output rendered_scene.png
+python main.py --output rendered_scene.png
 ```
 
 支持的图像格式：
@@ -103,7 +94,7 @@ python main.py --render-mode realistic --output rendered_scene.png
 #### 1. 加载简单PLY文件
 
 ```bash
-python main.py --ply-file example_scene.ply --render-mode realistic
+python main.py --ply-file example_scene.ply
 ```
 
 #### 2. 加载并配置渲染参数
@@ -111,7 +102,6 @@ python main.py --ply-file example_scene.ply --render-mode realistic
 ```bash
 python main.py \
     --ply-file example_scene.ply \
-    --render-mode realistic \
     --image-width 1920 \
     --image-height 1080 \
     --output high_res_render.png
@@ -149,30 +139,30 @@ python generate_example_ply.py --shape demo --output demo_scene.ply
 
 ```bash
 # 小瓦片（更好的并行性，但开销更大）
-python main.py --tile-size 8 --render-mode realistic
+python main.py --tile-size 8
 
 # 大瓦片（减少开销，但并行性降低）
-python main.py --tile-size 32 --render-mode realistic
+python main.py --tile-size 32
 
 # 默认瓦片大小（推荐）
-python main.py --tile-size 16 --render-mode realistic
+python main.py --tile-size 16
 ```
 
 #### 2. 控制剔除策略
 
 ```bash
 # 启用视锥体剔除（默认，推荐）
-python main.py --enable-culling --render-mode realistic
+python main.py --enable-culling
 
 # 禁用剔除（用于调试）
-python main.py --no-culling --render-mode realistic
+python main.py --no-culling
 ```
 
 #### 3. 性能基准测试
 
 ```bash
 # 运行性能测试
-python main.py --benchmark --render-mode realistic
+python main.py --benchmark
 
 # 测试不同分辨率
 python main.py --benchmark --image-width 800 --image-height 600
@@ -186,7 +176,6 @@ python main.py --benchmark --image-width 3840 --image-height 2160
 ```bash
 python main.py \
     --ply-file my_scene.ply \
-    --render-mode realistic \
     --image-width 1920 \
     --image-height 1080 \
     --tile-size 16 \
@@ -206,9 +195,9 @@ python demo_realistic_rendering.py
 ```
 
 这个脚本会：
-- 对比legacy和realistic模式
-- 展示渲染质量差异
-- 保存对比图像
+- 展示真实渲染效果
+- 演示渲染质量
+- 保存渲染图像
 
 #### 2. 性能基准测试
 
@@ -301,17 +290,6 @@ python main.py --output screenshot.png
 python main.py --shape sphere --num-points 200 --output sphere_200.png
 ```
 创建包含200个点的球体并保存截图。
-
-### 交互控制
-
-在可视化窗口中，您可以使用以下控制：
-
-- **鼠标拖动**: 旋转视图
-- **鼠标滚轮**: 缩放视图
-- **方向键**: 平移视图
-- **'S' 键**: 保存当前视图的截图
-- **'R' 键**: 重置视图到初始状态
-- **关闭窗口**: 退出程序
 
 ## 性能优化
 
@@ -545,7 +523,6 @@ python demo_performance_benchmark.py --compare-optimizations
 
 ```bash
 python main.py \
-    --render-mode realistic \
     --image-width 640 \
     --image-height 480 \
     --tile-size 16 \
@@ -556,7 +533,6 @@ python main.py \
 
 ```bash
 python main.py \
-    --render-mode realistic \
     --image-width 1920 \
     --image-height 1080 \
     --tile-size 16 \
@@ -568,7 +544,6 @@ python main.py \
 
 ```bash
 python main.py \
-    --render-mode realistic \
     --image-width 3840 \
     --image-height 2160 \
     --tile-size 32 \
@@ -579,7 +554,6 @@ python main.py \
 
 ```bash
 python main.py \
-    --render-mode realistic \
     --no-culling \
     --tile-size 16
 ```
@@ -660,8 +634,11 @@ python main.py \
 ├── point_cloud.py          # 点云管理
 ├── camera.py               # 相机控制
 ├── renderer.py             # 渲染器（深度排序、alpha混合）
-├── visualizer.py           # Matplotlib可视化
+├── rasterizer.py           # 光栅化器
+├── tile_renderer.py        # 瓦片渲染器
 ├── scene_manager.py        # 场景管理器
+├── ply_loader.py           # PLY文件加载器
+├── spherical_harmonics.py  # 球谐函数
 ├── requirements.txt        # Python依赖
 ├── README.md              # 本文档
 └── tests/                 # 测试文件
@@ -827,21 +804,6 @@ C_final = Σ(c_i × α_i × ∏(1 - α_j)) for j < i
 - 组合所有瓦片到最终图像
 - 输出格式: NumPy数组 `(H, W, 3)`
 - 颜色范围: `[0, 1]`
-
-### 渲染模式
-
-本项目支持两种渲染模式：
-
-#### Legacy模式（`--render-mode legacy`）
-- 使用Matplotlib 3D散点图
-- 简单快速，适合快速预览
-- 不支持真实的高斯泼溅效果
-
-#### Realistic模式（`--render-mode realistic`）
-- 完整的3D高斯泼溅渲染管线
-- 支持球谐函数颜色
-- 支持瓦片化并行渲染
-- 生成高质量的渲染图像
 
 ## 数学原理
 

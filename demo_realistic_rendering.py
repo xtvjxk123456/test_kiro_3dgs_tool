@@ -1,14 +1,12 @@
 """
 Demo: Realistic 3D Gaussian Splatting Rendering
 
-This script demonstrates the realistic rendering pipeline and compares it with
-the legacy Matplotlib visualization. It showcases:
+This script demonstrates the realistic rendering pipeline. It showcases:
 
 1. Loading PLY files
 2. Realistic rendering with tile-based rasterization
-3. Side-by-side comparison with legacy mode
-4. Saving rendered outputs
-5. Performance metrics
+3. Saving rendered outputs
+4. Performance metrics
 
 Usage:
     # Run with default example scene
@@ -84,20 +82,6 @@ def parse_arguments():
         type=str,
         default='demo_outputs',
         help='Directory to save output images (default: demo_outputs)'
-    )
-    
-    parser.add_argument(
-        '--compare-legacy',
-        action='store_true',
-        default=True,
-        help='Generate legacy mode comparison (default: True)'
-    )
-    
-    parser.add_argument(
-        '--no-compare-legacy',
-        action='store_false',
-        dest='compare_legacy',
-        help='Skip legacy mode comparison'
     )
     
     return parser.parse_args()
@@ -302,82 +286,6 @@ def render_realistic(gaussians, camera, width, height, tile_size):
     return image, render_time, stats
 
 
-def render_legacy(gaussians):
-    """
-    Render using legacy Matplotlib visualization.
-    
-    Args:
-        gaussians: List of Gaussian3D objects
-        
-    Returns:
-        Screenshot image (or None if matplotlib not available)
-    """
-    print_section("Legacy Rendering (Matplotlib)")
-    
-    try:
-        import matplotlib
-        matplotlib.use('Agg')  # Use non-interactive backend
-        import matplotlib.pyplot as plt
-        from mpl_toolkits.mplot3d import Axes3D
-    except ImportError:
-        print("  Warning: matplotlib not available, skipping legacy rendering")
-        return None
-    
-    print(f"  Creating 3D scatter plot...")
-    print(f"  Gaussians: {len(gaussians)}")
-    
-    # Extract positions and colors
-    positions = np.array([g.position for g in gaussians])
-    colors = np.array([g.color for g in gaussians])
-    
-    # Create figure
-    fig = plt.figure(figsize=(10, 8))
-    ax = fig.add_subplot(111, projection='3d')
-    
-    # Plot points
-    ax.scatter(
-        positions[:, 0],
-        positions[:, 1],
-        positions[:, 2],
-        c=colors,
-        s=20,
-        alpha=0.6
-    )
-    
-    # Set labels and title
-    ax.set_xlabel('X')
-    ax.set_ylabel('Y')
-    ax.set_zlabel('Z')
-    ax.set_title('Legacy Mode: Matplotlib 3D Scatter Plot')
-    
-    # Set equal aspect ratio
-    max_range = np.array([
-        positions[:, 0].max() - positions[:, 0].min(),
-        positions[:, 1].max() - positions[:, 1].min(),
-        positions[:, 2].max() - positions[:, 2].min()
-    ]).max() / 2.0
-    
-    mid_x = (positions[:, 0].max() + positions[:, 0].min()) * 0.5
-    mid_y = (positions[:, 1].max() + positions[:, 1].min()) * 0.5
-    mid_z = (positions[:, 2].max() + positions[:, 2].min()) * 0.5
-    
-    ax.set_xlim(mid_x - max_range, mid_x + max_range)
-    ax.set_ylim(mid_y - max_range, mid_y + max_range)
-    ax.set_zlim(mid_z - max_range, mid_z + max_range)
-    
-    # Convert to image
-    fig.canvas.draw()
-    image = np.frombuffer(fig.canvas.tostring_rgb(), dtype=np.uint8)
-    image = image.reshape(fig.canvas.get_width_height()[::-1] + (3,))
-    image = image.astype(np.float64) / 255.0
-    
-    plt.close(fig)
-    
-    print(f"  ✓ Legacy rendering complete")
-    
-    return image
-
-
 def save_image(image, filepath):
     """
     Save image to file.
@@ -404,46 +312,30 @@ def save_image(image, filepath):
         print(f"  Error saving {filepath}: {e}")
 
 
-def display_comparison(realistic_image, legacy_image=None):
+def display_image(image):
     """
-    Display side-by-side comparison.
+    Display rendered image.
     
     Args:
-        realistic_image: Realistic rendering
-        legacy_image: Legacy rendering (optional)
+        image: Rendered image (H, W, 3) in [0, 1]
     """
     try:
         import matplotlib.pyplot as plt
     except ImportError:
-        print("  Warning: matplotlib not available, cannot display images")
+        print("  Warning: matplotlib not available, cannot display image")
         return
     
     print_section("Displaying Results")
     
-    if legacy_image is not None:
-        # Side-by-side comparison
-        fig, axes = plt.subplots(1, 2, figsize=(16, 8))
-        
-        axes[0].imshow(legacy_image)
-        axes[0].set_title('Legacy Mode: Matplotlib 3D Scatter Plot', fontsize=14)
-        axes[0].axis('off')
-        
-        axes[1].imshow(realistic_image)
-        axes[1].set_title('Realistic Mode: 3D Gaussian Splatting', fontsize=14)
-        axes[1].axis('off')
-        
-        plt.tight_layout()
-    else:
-        # Single image
-        fig, ax = plt.subplots(1, 1, figsize=(12, 9))
-        
-        ax.imshow(realistic_image)
-        ax.set_title('Realistic Mode: 3D Gaussian Splatting', fontsize=14)
-        ax.axis('off')
-        
-        plt.tight_layout()
+    fig, ax = plt.subplots(1, 1, figsize=(12, 9))
     
-    print("  Displaying images...")
+    ax.imshow(image)
+    ax.set_title('Realistic Mode: 3D Gaussian Splatting', fontsize=14)
+    ax.axis('off')
+    
+    plt.tight_layout()
+    
+    print("  Displaying image...")
     print("  Close the window to continue.")
     plt.show()
 
@@ -472,8 +364,7 @@ def main():
     print("  1. Load PLY file with point cloud data")
     print("  2. Initialize 3D Gaussian primitives")
     print("  3. Render using tile-based rasterization")
-    print("  4. Compare with legacy Matplotlib visualization")
-    print("  5. Save and display results")
+    print("  4. Save and display results")
     
     # Create output directory
     if not os.path.exists(args.output_dir):
@@ -495,43 +386,25 @@ def main():
     realistic_path = os.path.join(args.output_dir, 'realistic_render.png')
     save_image(realistic_image, realistic_path)
     
-    # Render legacy (if requested)
-    legacy_image = None
-    if args.compare_legacy:
-        legacy_image = render_legacy(gaussians)
-        
-        if legacy_image is not None:
-            legacy_path = os.path.join(args.output_dir, 'legacy_render.png')
-            save_image(legacy_image, legacy_path)
-    
     # Print performance report
     print_performance_report(stats)
     
     # Display results
     if not args.no_display:
-        display_comparison(realistic_image, legacy_image)
+        display_image(realistic_image)
     
     # Summary
     print_header("Demo Complete")
     
     print("Output files saved to:", args.output_dir)
     print(f"  - realistic_render.png: Realistic rendering ({args.width}x{args.height})")
-    if legacy_image is not None:
-        print(f"  - legacy_render.png: Legacy rendering")
     
     print()
-    print("Key Differences:")
-    print("  Legacy Mode:")
-    print("    - Simple 3D scatter plot")
-    print("    - Points rendered as circles")
-    print("    - No depth-based blending")
-    print("    - Fast but not photorealistic")
-    print()
-    print("  Realistic Mode:")
-    print("    - Full 3D Gaussian Splatting")
-    print("    - Proper 2D projection with covariance")
-    print("    - Alpha blending with depth sorting")
-    print("    - Photorealistic rendering")
+    print("Realistic Mode Features:")
+    print("  - Full 3D Gaussian Splatting")
+    print("  - Proper 2D projection with covariance")
+    print("  - Alpha blending with depth sorting")
+    print("  - Photorealistic rendering")
     print()
     print("Next Steps:")
     print("  - Try different PLY files: --ply-file your_scene.ply")

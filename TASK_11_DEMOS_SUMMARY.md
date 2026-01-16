@@ -1,5 +1,7 @@
 # Task 11: 创建示例和演示 - Implementation Summary
 
+> **Update (January 2026)**: The legacy Matplotlib-based rendering mode has been removed from the project. This document describes the historical implementation when legacy comparison features were included. The project now exclusively uses the realistic 3D Gaussian Splatting rendering pipeline.
+
 ## Overview
 
 Task 11 has been successfully completed. This task focused on creating comprehensive examples and demonstrations for the realistic 3D Gaussian Splatting rendering pipeline.

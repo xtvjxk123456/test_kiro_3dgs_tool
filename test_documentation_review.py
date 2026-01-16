@@ -122,8 +122,7 @@ class DocumentationReviewer:
             'tile_renderer.py',
             'spherical_harmonics.py',
             'ply_loader.py',
-            'scene_manager.py',
-            'visualizer.py'
+            'scene_manager.py'
         ]
         
         comment_quality_checks = {

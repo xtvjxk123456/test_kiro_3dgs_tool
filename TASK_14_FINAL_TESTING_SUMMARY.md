@@ -1,5 +1,7 @@
 # Task 14: Final Testing and Validation - Summary
 
+> **Update (January 2026)**: The legacy Matplotlib-based rendering mode has been removed from the project. This document describes testing that was performed when both modes were supported. The project now exclusively uses the realistic 3D Gaussian Splatting rendering pipeline.
+
 **Task:** 14. 最终测试和验证 (Final Testing and Validation)  
 **Date:** 2026-01-16  
 **Status:** ✅ Complete (3/5 sub-tasks completed)

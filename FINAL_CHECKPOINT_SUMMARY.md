@@ -1,5 +1,7 @@
 # Final Checkpoint Summary - Realistic 3D Gaussian Splatting
 
+> **Update (January 2026)**: The legacy Matplotlib-based rendering mode has been removed from the project. This document describes the historical state when both rendering modes were supported. The project now exclusively uses the realistic 3D Gaussian Splatting rendering pipeline.
+
 **Task:** 15. Final Checkpoint - 项目完成  
 **Date:** 2026-01-16  
 **Status:** ✅ Complete
@@ -308,10 +310,6 @@ All tasks have been completed. Optional sub-tasks (marked with *) were intention
    - Shows scene loading and management
    - Demonstrates gaussian operations
    - Illustrates camera control
-
-7. **demo_visualizer.py**
-   - Shows visualization capabilities
-   - Demonstrates interactive controls
 
 ### Example PLY Files
 

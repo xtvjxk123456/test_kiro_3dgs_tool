@@ -2,11 +2,7 @@
 3D Gaussian Splatting Visualization - Main Entry Point
 
 This is the main entry point for the 3D Gaussian Splatting visualization system.
-It supports two rendering modes:
-1. Legacy Mode: Simple Matplotlib 3D scatter plot visualization (original implementation)
-2. Realistic Mode: Full 3D Gaussian Splatting rendering with tile-based rasterization
-
-The realistic mode implements the complete rendering pipeline:
+It implements the complete realistic rendering pipeline:
 - 3D to 2D Gaussian projection with covariance transformation
 - EWA (Elliptical Weighted Average) splatting
 - Tile-based rendering for efficiency
@@ -16,23 +12,20 @@ The realistic mode implements the complete rendering pipeline:
 
 Usage Examples:
 --------------
-# Legacy mode (default for backward compatibility)
-python main.py --render-mode legacy
+# Default rendering with demo scene
+python main.py
 
-# Realistic mode with default settings
-python main.py --render-mode realistic
-
-# Realistic mode with custom resolution
-python main.py --render-mode realistic --width 1920 --height 1080
+# Custom resolution
+python main.py --width 1920 --height 1080
 
 # Load from PLY file
-python main.py --render-mode realistic --ply-file scene.ply
+python main.py --ply-file scene.ply
 
 # Custom tile size and culling
-python main.py --render-mode realistic --tile-size 32 --enable-culling
+python main.py --tile-size 32 --enable-culling
 
 # Performance benchmarking
-python main.py --render-mode realistic --benchmark
+python main.py --benchmark
 """
 
 import argparse
@@ -49,7 +42,7 @@ def parse_arguments():
     """
     Parse command line arguments.
     
-    Supports both legacy and realistic rendering modes with various configuration options.
+    Configures the realistic rendering pipeline with various options.
     
     Returns:
         argparse.Namespace: Parsed arguments
@@ -59,46 +52,30 @@ def parse_arguments():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Legacy mode (original Matplotlib visualization)
-  %(prog)s --render-mode legacy
-  %(prog)s --render-mode legacy --num-points 100
+  # Default rendering with demo scene
+  %(prog)s
+  %(prog)s --num-points 100
   
-  # Realistic mode (full Gaussian Splatting rendering)
-  %(prog)s --render-mode realistic
-  %(prog)s --render-mode realistic --width 1920 --height 1080
+  # Custom resolution
+  %(prog)s --width 1920 --height 1080
   
   # Load from PLY file
-  %(prog)s --render-mode realistic --ply-file scene.ply
+  %(prog)s --ply-file scene.ply
   
   # Custom rendering configuration
-  %(prog)s --render-mode realistic --tile-size 32 --enable-culling
-  %(prog)s --render-mode realistic --sh-degree 1
+  %(prog)s --tile-size 32 --enable-culling
+  %(prog)s --sh-degree 1
   
   # Performance benchmarking
-  %(prog)s --render-mode realistic --benchmark
+  %(prog)s --benchmark
   
   # Save output
-  %(prog)s --render-mode realistic --output rendered_scene.png
+  %(prog)s --output rendered_scene.png
         """
     )
     
     # ===================================================================
-    # Rendering Mode Selection
-    # ===================================================================
-    parser.add_argument(
-        '--render-mode',
-        type=str,
-        choices=['legacy', 'realistic'],
-        default='legacy',
-        metavar='MODE',
-        help='''Rendering mode to use:
-  legacy    - Original Matplotlib 3D scatter plot (fast, simple)
-  realistic - Full Gaussian Splatting rendering (high quality, slower)
-Default: legacy (for backward compatibility)'''
-    )
-    
-    # ===================================================================
-    # Scene Generation Options (for legacy mode or when no PLY file)
+    # Scene Generation Options (when no PLY file is specified)
     # ===================================================================
     parser.add_argument(
         '--num-points',
@@ -122,7 +99,7 @@ Used when no PLY file is specified.'''
     )
     
     # ===================================================================
-    # PLY File Loading (for realistic mode)
+    # PLY File Loading
     # ===================================================================
     parser.add_argument(
         '--ply-file',
@@ -140,14 +117,14 @@ PLY file should contain positions (x, y, z) and optionally:
     )
     
     # ===================================================================
-    # Image Resolution (for realistic mode)
+    # Image Resolution
     # ===================================================================
     parser.add_argument(
         '--width',
         type=int,
         default=800,
         metavar='W',
-        help='Output image width in pixels (default: 800). Used in realistic mode.'
+        help='Output image width in pixels (default: 800).'
     )
     
     parser.add_argument(
@@ -155,11 +132,11 @@ PLY file should contain positions (x, y, z) and optionally:
         type=int,
         default=600,
         metavar='H',
-        help='Output image height in pixels (default: 600). Used in realistic mode.'
+        help='Output image height in pixels (default: 600).'
     )
     
     # ===================================================================
-    # Rendering Configuration (for realistic mode)
+    # Rendering Configuration
     # ===================================================================
     parser.add_argument(
         '--tile-size',
@@ -169,8 +146,7 @@ PLY file should contain positions (x, y, z) and optionally:
         help='''Tile size for tile-based rendering (default: 16).
 Larger tiles: faster but less parallelizable
 Smaller tiles: more parallelizable but more overhead
-Common values: 8, 16, 32
-Used in realistic mode.'''
+Common values: 8, 16, 32'''
     )
     
     parser.add_argument(
@@ -179,8 +155,7 @@ Used in realistic mode.'''
         default=True,
         help='''Enable view frustum culling (default: enabled).
 Culling removes Gaussians outside the view frustum, significantly improving performance.
-Disable with --no-culling for debugging.
-Used in realistic mode.'''
+Disable with --no-culling for debugging.'''
     )
     
     parser.add_argument(
@@ -199,8 +174,7 @@ Used in realistic mode.'''
         help='''Spherical harmonics degree for view-dependent colors (default: 0).
   0 - Constant color (no view dependence)
   1 - Linear view dependence (simple lighting effects)
-Higher degrees provide more realistic lighting but require SH coefficients in PLY file.
-Used in realistic mode.'''
+Higher degrees provide more realistic lighting but require SH coefficients in PLY file.'''
     )
     
     # ===================================================================
@@ -224,9 +198,7 @@ Useful for performance analysis and optimization.'''
         default=None,
         metavar='FILE',
         help='''Save rendered image to specified file path (e.g., output.png).
-Supports PNG, JPG, and other formats supported by PIL.
-In legacy mode: saves screenshot of Matplotlib window.
-In realistic mode: saves rendered image directly.'''
+Supports PNG, JPG, and other formats supported by PIL.'''
     )
     
     return parser.parse_args()
@@ -237,7 +209,7 @@ def create_custom_scene(scene_manager, shape, num_points):
     Create a custom scene based on command line arguments.
     
     This function generates procedural Gaussian scenes for demonstration purposes.
-    Used in legacy mode or when no PLY file is specified in realistic mode.
+    Used when no PLY file is specified.
     
     Args:
         scene_manager: SceneManager instance
@@ -557,62 +529,6 @@ def display_rendered_image(image, title="Rendered Image"):
         print(f"\nError displaying image: {e}", file=sys.stderr)
 
 
-def run_legacy_mode(args):
-    """
-    Run in legacy mode using original Matplotlib visualization.
-    
-    This mode uses the SceneManager and Visualizer classes to create
-    an interactive 3D scatter plot visualization.
-    
-    Args:
-        args: Parsed command line arguments
-    """
-    print(f"\n{'='*70}")
-    print("LEGACY RENDERING MODE")
-    print(f"{'='*70}")
-    print("\nUsing original Matplotlib 3D scatter plot visualization")
-    
-    # Validate num_points
-    if args.num_points <= 0:
-        print(f"Error: --num-points must be positive, got {args.num_points}", file=sys.stderr)
-        sys.exit(1)
-    
-    # Create the scene manager
-    scene_manager = SceneManager()
-    
-    # Initialize all components
-    scene_manager.initialize()
-    
-    # Create scene based on arguments
-    print(f"\nCreating {args.shape} scene with {args.num_points} points per shape...")
-    create_custom_scene(scene_manager, args.shape, args.num_points)
-    
-    print(f"Total Gaussians in scene: {scene_manager.point_cloud.num_points}")
-    
-    # Update the display
-    scene_manager.visualizer.update_display(scene_manager.point_cloud)
-    
-    # Save screenshot if requested
-    if args.output:
-        try:
-            print(f"\nSaving screenshot to {args.output}...")
-            scene_manager.visualizer.save_screenshot(args.output)
-            print(f"Screenshot saved successfully!")
-        except Exception as e:
-            print(f"Warning: Failed to save screenshot: {e}", file=sys.stderr)
-    
-    # Start the visualization (this will block until window is closed)
-    print("\nStarting interactive visualization...")
-    print("Controls:")
-    print("  - Mouse drag: Rotate view")
-    print("  - Mouse scroll: Zoom in/out")
-    print("  - Arrow keys: Pan view")
-    print("  - 'S' key: Save screenshot")
-    print("  - 'R' key: Reset view")
-    print("  - Close window to exit")
-    scene_manager.run()
-
-
 def run_realistic_mode(args):
     """
     Run in realistic mode using full Gaussian Splatting rendering.
@@ -641,7 +557,6 @@ def run_realistic_mode(args):
         
         # Create scene manager to generate Gaussians
         scene_manager = SceneManager()
-        scene_manager.initialize()
         create_custom_scene(scene_manager, args.shape, args.num_points)
         
         # Get Gaussians from point cloud
@@ -670,9 +585,8 @@ def main():
     """
     Main entry point for the application.
     
-    Parses command line arguments and dispatches to appropriate rendering mode:
-    - Legacy mode: Original Matplotlib 3D scatter plot visualization
-    - Realistic mode: Full 3D Gaussian Splatting rendering pipeline
+    Parses command line arguments and renders using the realistic 
+    3D Gaussian Splatting rendering pipeline.
     """
     # Parse command line arguments
     args = parse_arguments()
@@ -682,14 +596,8 @@ def main():
     print("3D GAUSSIAN SPLATTING VISUALIZATION")
     print(f"{'='*70}")
     
-    # Dispatch to appropriate rendering mode
-    if args.render_mode == 'legacy':
-        run_legacy_mode(args)
-    elif args.render_mode == 'realistic':
-        run_realistic_mode(args)
-    else:
-        print(f"Error: Unknown render mode '{args.render_mode}'", file=sys.stderr)
-        sys.exit(1)
+    # Run realistic rendering mode
+    run_realistic_mode(args)
 
 
 if __name__ == "__main__":

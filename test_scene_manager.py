@@ -7,37 +7,19 @@ from scene_manager import SceneManager
 
 
 def test_scene_manager_initialization():
-    """Test that SceneManager initializes all components."""
+    """Test that SceneManager initializes point cloud."""
     manager = SceneManager()
     
-    # Check that all components are created
+    # Check that point cloud is created
     assert manager.point_cloud is not None, "Point cloud should be initialized"
-    assert manager.camera is not None, "Camera should be initialized"
-    assert manager.renderer is not None, "Renderer should be initialized"
-    assert manager.visualizer is not None, "Visualizer should be initialized"
     
     # Check that point cloud starts empty
     assert manager.point_cloud.num_points == 0, "Point cloud should start empty"
     
+    # Verify visualizer is NOT created (removed in task 2)
+    assert not hasattr(manager, 'visualizer'), "Visualizer should not exist after legacy mode removal"
+    
     print("✓ SceneManager initialization test passed")
-
-
-def test_scene_manager_initialize():
-    """Test that initialize() sets up components correctly."""
-    manager = SceneManager()
-    manager.initialize()
-    
-    # Check that visualizer is initialized
-    assert manager.visualizer.fig is not None, "Visualizer figure should be initialized"
-    assert manager.visualizer.ax is not None, "Visualizer axes should be initialized"
-    
-    # Check that camera has default parameters
-    assert np.allclose(manager.camera.position, [0, 0, 5]), "Camera position should be default"
-    assert np.allclose(manager.camera.target, [0, 0, 0]), "Camera target should be default"
-    assert np.allclose(manager.camera.up, [0, 1, 0]), "Camera up should be default"
-    assert manager.camera.fov == 60.0, "Camera FOV should be default"
-    
-    print("✓ SceneManager initialize test passed")
 
 
 def test_create_demo_scene():
@@ -61,41 +43,10 @@ def test_create_demo_scene():
     print("✓ Create demo scene test passed")
 
 
-def test_update():
-    """Test that update() refreshes the display."""
-    manager = SceneManager()
-    manager.initialize()
-    manager.create_demo_scene()
-    
-    # Update should not raise an error
-    try:
-        manager.update()
-        print("✓ Update test passed")
-    except Exception as e:
-        print(f"✗ Update test failed: {e}")
-        raise
-
-
-def test_handle_user_input():
-    """Test that handle_user_input() doesn't crash."""
-    manager = SceneManager()
-    
-    # Should handle None event gracefully
-    try:
-        manager.handle_user_input(None)
-        print("✓ Handle user input test passed")
-    except Exception as e:
-        print(f"✗ Handle user input test failed: {e}")
-        raise
-
-
 if __name__ == "__main__":
     print("Running SceneManager tests...\n")
     
     test_scene_manager_initialization()
-    test_scene_manager_initialize()
     test_create_demo_scene()
-    test_update()
-    test_handle_user_input()
     
     print("\n✓ All SceneManager tests passed!")
