@@ -266,21 +266,21 @@
     - 测试命令行参数解析
     - _Requirements: 11.3_
 
-- [ ] 11. 创建示例和演示
-  - [ ] 11.1 准备示例PLY文件
+- [x] 11. 创建示例和演示
+  - [x] 11.1 准备示例PLY文件
     - 创建简单的测试场景（球体、立方体）
     - 生成PLY文件
     - 添加README说明文件格式
     - _Requirements: 10.1_
 
-  - [ ] 11.2 创建demo_realistic_rendering.py
+  - [x] 11.2 创建demo_realistic_rendering.py
     - 演示新渲染管线
     - 对比legacy和realistic模式
     - 保存渲染结果
     - 添加详细的使用说明
     - _Requirements: 10.2, 10.3, 13.2_
 
-  - [ ] 11.3 创建性能基准测试脚本
+  - [x] 11.3 创建性能基准测试脚本
     - 测试不同场景大小
     - 测试不同分辨率
     - 输出性能报告
